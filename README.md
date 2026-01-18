@@ -18,6 +18,15 @@ A RESTful API for handling ticket bookings for events with built-in concurrency 
 - Docker and Docker Compose
 - Node.js 18+ (for local development)
 
+### Sample Data
+
+The database automatically seeds with sample data on first run:
+- **8 sample events** with different ticket counts (30 to 1000 tickets)
+- **7 sample bookings** from different users (alice, bob, charlie, diana, eve, frank, grace)
+- **1 cancelled booking** to demonstrate cancellation flow
+
+You can test the API immediately with these sample events and users!
+
 ### Using Docker (Recommended)
 
 1. Clone the repository:
@@ -208,9 +217,31 @@ GET /api/bookings?userId=user123
 
 ## Testing the API
 
+### Quick Test with Sample Data
+
+The database comes pre-seeded with sample data. Try these:
+
+```bash
+# Get event details (see what's available)
+curl http://localhost:3000/api/events/1
+
+# Check alice's bookings (she has 2 tickets for event 1 - max limit)
+curl "http://localhost:3000/api/bookings?userId=alice"
+
+# Try booking for alice again (should fail - max 2 tickets per user)
+curl -X POST http://localhost:3000/api/bookings \
+  -H "Content-Type: application/json" \
+  -d '{"eventId": 1, "userId": "alice", "ticketCount": 1}'
+
+# Book a ticket for a new user
+curl -X POST http://localhost:3000/api/bookings \
+  -H "Content-Type: application/json" \
+  -d '{"eventId": 1, "userId": "newuser", "ticketCount": 2}'
+```
+
 ### Using cURL
 
-1. Create an event:
+1. Create a new event:
 ```bash
 curl -X POST http://localhost:3000/api/events \
   -H "Content-Type: application/json" \
